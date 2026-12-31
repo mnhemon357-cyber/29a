@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d20">
+<title>29A Cyber Guardian</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px 90px;color:#edf6ff;
+font-family:system-ui;background:radial-gradient(ellipse at 10% 0%,#244b78,transparent 45%),linear-gradient(145deg,#080d20,#17233c)}
+header,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{background:linear-gradient(135deg,#19466a,#343d72);color:#8be9ff;padding:14px;border-radius:16px;font-weight:900}
+h1{font-size:14px;letter-spacing:1px;margin:0}
+small,.muted{color:#9bb0ce;font-size:11px}
+.status,.pill{color:#8cf3d2;border:1px solid #8cf3d244;border-radius:20px;padding:7px;font-size:10px}
+.hero,.card{background:#172943dd;border:1px solid #9acaff22;border-radius:22px;padding:19px;margin-top:16px;box-shadow:0 12px 35px #0003}
+.eyebrow{color:#8be9ff;font-size:10px;letter-spacing:2px}
+h2{font-size:26px;margin:12px 0}
+.score{font-size:38px;color:#8cf3d2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{background:linear-gradient(140deg,#203b5b,#14213b);color:white;text-align:left;border:1px solid #a6d9ff22;border-radius:18px;padding:16px;min-height:112px}
+.tile b{display:block;margin-top:12px;font-size:13px}
+.tile small{display:block;margin-top:5px}
+button{font:inherit;cursor:pointer}
+.action{background:#244c70;color:#e6faff;border:1px solid #8be9ff44;border-radius:12px;padding:12px}
+.page{display:none}.page.active{display:block}
+.back{background:none;border:0;color:#8be9ff;padding:15px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bceaff;font-size:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0c1528f2;display:flex;justify-content:space-around;padding:13px 4px}
+nav button{background:none;border:0;color:#9bb0ce;font-size:10px}
+nav button.active{color:#8be9ff}
+</style>
+</head>
+<body>
+<header>
+ <div class="flex">
+  <div class="logo">29A</div>
+  <div><h1>29A CYBER GUARDIAN</h1><small>EMON INDUSTRY · SECURITY CENTER</small></div>
+ </div>
+ <span class="status">● READY</span>
+</header>
+
+<main id="home" class="page active">
+ <div class="hero">
+  <div class="eyebrow">SECURITY OVERVIEW</div>
+  <h2>Your digital world,<br>protected.</h2>
+  <p class="muted">A smarter space for your security tools.</p>
+  <div class="score">--</div>
+  <small>Live security score unavailable · No scan performed</small>
+ </div>
+ <h3>Security workspace</h3>
+ <div class="grid">
+  <button class="tile" onclick="show('soc')">◉<b>SOC Monitor</b><small>Event dashboard · Demo</small></button>
+  <button class="tile" onclick="show('audit')">⌘<b>Android Audit</b><small>Device information</small></button>
+  <button class="tile" onclick="show('apk')">⬡<b>APK Analysis</b><small>SHA-256 file hash</small></button>
+  <button class="tile" onclick="show('network')">⌁<b>Network Defense</b><small>Security workspace</small></button>
+  <button class="tile" onclick="show('library')">▤<b>Security Library</b><small>15 modules</small></button>
+  <button class="tile" onclick="show('reports')">▧<b>Reports</b><small>Evidence templates</small></button>
+ </div>
+</main>
+
+<section id="soc" class="page">
+ <button class="back" onclick="show('home')">← Home</button>
+ <h2>SOC Monitor</h2>
+ <div class="card"><span class="pill">DEMO · NOT CONNECTED</span><p class="muted">No SIEM source or live event collector connected. No real-time threat detection is claimed.</p></div>
+ <div class="card">Incident notes · Alert triage · Response playbooks</div>
+</section>
+
+<section id="audit" class="page">
+ <button class="back" onclick="show('home')">← Home</button>
+ <h2>Android Audit</h2>
+ <div class="card"><pre id="device">Loading device information...</pre><button class="action" onclick="loadDevice()">Refresh</button></div>
+ <p class="muted">Basic build information only. This is not a complete device security scan.</p>
+</section>
+
+<section id="apk" class="page">
+ <button class="back" onclick="show('home')">← Home</button>
+ <h2>APK Analysis</h2>
+ <div class="card"><p class="muted">Select an APK. SHA-256 is calculated locally.</p><button class="action" onclick="Android.pickApk()">Select APK</button><pre id="apkresult">No APK selected.</pre></div>
+ <p class="muted">A hash does not prove that a file is safe or malicious.</p>
+</section>
+
+<section id="network" class="page">
+ <button class="back" onclick="show('home')">← Home</button>
+ <h2>Network Defense</h2>
+ <div class="card"><span class="pill">NOT CONNECTED</span><p class="muted">No live traffic capture or network scanner is active.</p>DNS · TLS · VPN · Firewall · Network inventory</div>
+</section>
+
+<section id="library" class="page">
+ <button class="back" onclick="show('home')">← Home</button>
+ <h2>Security Library</h2><div id="modules"></div>
+</section>
+
+<section id="reports" class="page">
+ <button class="back" onclick="show('home')">← Home</button>
+ <h2>Reports</h2>
+ <div class="card"><pre>incident-report.md
+evidence-register.csv
+risk-register.csv
+asset-inventory.csv
+chain-of-custody.md</pre></div>
+</section>
+
+<nav>
+ <button class="active" onclick="show('home',this)">HOME</button>
+ <button onclick="show('soc',this)">SOC</button>
+ <button onclick="show('library',this)">LIBRARY</button>
+ <button onclick="show('reports',this)">REPORTS</button>
+</nav>
+
+<script>
+const names=["SOC / SIEM","Android Security","Malware & APK Analysis","Digital Forensics","Network Defense","Threat Intelligence","Vulnerability & Risk","Identity & Access","Privacy & Data Protection","Linux & Kali Lab","Cybersecurity Academy","Enterprise Admin","Developer Security","Compliance & Audit","Reporting & Recovery"];
+document.getElementById('modules').innerHTML=names.map((n,i)=>'<div class="card">'+String(i+1).padStart(2,'0')+' · '+n+'<small> · REFERENCE</small></div>').join('');
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ if(id==='audit')loadDevice();
+}
+function loadDevice(){
+ try{
+ const d=JSON.parse(Android.deviceInfo());
+ document.getElementById('device').textContent='Manufacturer: '+d.manufacturer+'\nModel: '+d.model+'\nAndroid: '+d.android+'\nSDK: '+d.sdk+'\nDevice: '+d.device;
+ }catch(e){document.getElementById('device').textContent='Device information unavailable.'}
+}
+window.onApkResult=function(raw){
+ const r=JSON.parse(raw);
+ document.getElementById('apkresult').textContent='File: '+r.name+'\nSHA-256:\n'+r.sha256;
+};
+window.onApkError=function(err){document.getElementById('apkresult').textContent='Error: '+err};
+</script>
+</body>
+</html>

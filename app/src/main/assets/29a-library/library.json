@@ -1,0 +1,201 @@
+{
+  "product": "29A Cyber Guardian",
+  "edition": "Enterprise",
+  "library_version": "1.0.0",
+  "offline": true,
+  "modules": [
+    {
+      "id": "soc-siem",
+      "name": "Soc Siem",
+      "topics": [
+        "SOC operations",
+        "SIEM event lifecycle",
+        "Alert triage",
+        "Incident response",
+        "Threat hunting",
+        "Security monitoring"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "android-security",
+      "name": "Android Security",
+      "topics": [
+        "Installed application inventory",
+        "Permission review",
+        "Accessibility service review",
+        "VPN and proxy visibility",
+        "Certificate inventory",
+        "Android security posture"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "malware-apk-analysis",
+      "name": "Malware Apk Analysis",
+      "topics": [
+        "APK metadata inspection",
+        "SHA-256 and SHA-512 hashing",
+        "Manifest review",
+        "Signing certificate inspection",
+        "Static analysis",
+        "Safe malware handling"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "digital-forensics",
+      "name": "Digital Forensics",
+      "topics": [
+        "Evidence register",
+        "Chain of custody",
+        "Investigation timeline",
+        "PCAP metadata analysis",
+        "DNS and TLS metadata",
+        "Forensic report preparation"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "network-defense",
+      "name": "Network Defense",
+      "topics": [
+        "Network inventory",
+        "DNS diagnostics",
+        "TLS inspection",
+        "VPN and proxy review",
+        "Firewall guidance",
+        "Network monitoring"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "threat-intelligence",
+      "name": "Threat Intelligence",
+      "topics": [
+        "IOC management",
+        "IP and domain reputation",
+        "File hash intelligence",
+        "CVE tracking",
+        "MITRE ATT&CK mapping",
+        "MITRE D3FEND mapping"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "vulnerability-risk",
+      "name": "Vulnerability Risk",
+      "topics": [
+        "Asset inventory",
+        "CVSS assessment",
+        "Risk register",
+        "Configuration review",
+        "Remediation tracking",
+        "Patch management"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "identity-access",
+      "name": "Identity Access",
+      "topics": [
+        "Role-based access control",
+        "Authentication review",
+        "Session management",
+        "MFA planning",
+        "Access audit"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "privacy-data-protection",
+      "name": "Privacy Data Protection",
+      "topics": [
+        "Data inventory",
+        "Data classification",
+        "Encryption planning",
+        "Backup policy",
+        "Retention policy",
+        "Privacy review"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "linux-kali-lab",
+      "name": "Linux Kali Lab",
+      "topics": [
+        "Linux fundamentals",
+        "Kali Linux learning",
+        "Shell scripting",
+        "Python security utilities",
+        "System hardening",
+        "Authorized lab exercises"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "cybersecurity-academy",
+      "name": "Cybersecurity Academy",
+      "topics": [
+        "Networking fundamentals",
+        "Linux administration",
+        "Python programming",
+        "SOC fundamentals",
+        "Digital forensics",
+        "Defensive security"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "enterprise-admin",
+      "name": "Enterprise Admin",
+      "topics": [
+        "Organization inventory",
+        "Team administration",
+        "Security policy",
+        "Asset ownership",
+        "Executive overview"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "developer-security",
+      "name": "Developer Security",
+      "topics": [
+        "Secure coding",
+        "Dependency review",
+        "Secret detection",
+        "SBOM planning",
+        "CI/CD security",
+        "API security testing"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "compliance-audit",
+      "name": "Compliance Audit",
+      "topics": [
+        "NIST CSF reference",
+        "CIS Controls reference",
+        "OWASP reference",
+        "ISO 27001 reference",
+        "Audit evidence",
+        "Control mapping"
+      ],
+      "status": "knowledge-reference"
+    },
+    {
+      "id": "reporting-backup-recovery",
+      "name": "Reporting Backup Recovery",
+      "topics": [
+        "SOC report template",
+        "Device audit report",
+        "Forensic report",
+        "Risk report",
+        "CSV and JSON exports",
+        "Backup and recovery planning"
+      ],
+      "status": "knowledge-reference"
+    }
+  ]
+}

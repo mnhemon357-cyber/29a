@@ -9,8 +9,8 @@ android {
         applicationId = "bd.emonindustry.cyberguardian29a"
         minSdk = 26
         targetSdk = 35
-        versionCode = 33
-        versionName = "3.2.1"
+        versionCode = 35
+        versionName = "4.0"
     }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }

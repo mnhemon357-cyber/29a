@@ -131,5 +131,41 @@ window.onApkResult=function(raw){
 };
 window.onApkError=function(err){document.getElementById('apkresult').textContent='Error: '+err};
 </script>
+
+<!-- 29A-ANIMATED-PROFILE-START -->
+<style>
+@keyframes cgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes cgGlow{0%,100%{box-shadow:0 0 16px #55f5dc22}50%{box-shadow:0 0 28px #55f5dc66}}
+@keyframes cgPulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes cgSweep{0%{transform:translateX(-130%)}100%{transform:translateX(330%)}}
+.cg-profile{position:relative;overflow:hidden;margin:18px 0;padding:18px;border:1px solid #67e8dc55;border-radius:22px;background:linear-gradient(135deg,#102b3b,#14243f 55%,#123a3a);backdrop-filter:blur(18px);animation:cgGlow 4s ease-in-out infinite}
+.cg-profile:after{content:"";position:absolute;top:0;left:0;width:35%;height:2px;background:linear-gradient(90deg,transparent,#6cf7e8,transparent);animation:cgSweep 5s linear infinite}
+.cg-profile-head{display:flex;align-items:center;gap:14px}
+.cg-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;object-fit:cover;border:2px solid #75f5df;box-shadow:0 0 18px #62eadc66;animation:cgFloat 4s ease-in-out infinite}
+.cg-avatar-fallback{display:grid;place-items:center;background:linear-gradient(135deg,#1c6670,#4c4c91);font-size:25px;font-weight:800;color:#dffffa}
+.cg-profile h3{margin:0 0 5px;color:#eaffff;font-size:17px}
+.cg-role{color:#77eadb;font-size:11px;letter-spacing:1.3px;font-weight:700}
+.cg-profile p{color:#c2d8e6;font-size:12px;line-height:1.55;margin:12px 0 0}
+.cg-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.cg-tags span{font-size:10px;padding:6px 9px;border-radius:30px;border:1px solid #6be9d64d;background:#65e6d40e;color:#bafbf0}
+.cg-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#64f5c9;margin-right:6px;animation:cgPulse 1.5s infinite}
+.cg-credit{font-size:9px!important;color:#7fa5b5!important;letter-spacing:.5px}
+</style>
+<section class="cg-profile" id="developer-profile">
+ <div class="cg-profile-head">
+  <img class="cg-avatar" src="developer.jpg" alt="29A profile portrait"
+   onerror="this.style.display='none';document.getElementById('cg-fallback').style.display='grid'">
+  <div class="cg-avatar cg-avatar-fallback" id="cg-fallback" style="display:none">29A</div>
+  <div><div class="cg-role"><span class="cg-live"></span>PROJECT LEADERSHIP</div>
+   <h3>MD EMON RAHMAN PRODHAN</h3>
+   <div style="color:#b9d5df;font-size:11px">Managing Director · EMON INDUSTRY</div>
+  </div>
+ </div>
+ <p><b style="color:#e4fffa">29A Cyber Guardian</b> — an open-source cybersecurity protection community focused on digital identity, security awareness and responsible cyber defence.</p>
+ <div class="cg-tags"><span>EMON INDUSTRY</span><span>Cyber Guardian</span><span>Security Research</span><span>Beyond future</span></div>
+ <p class="cg-credit">FOUNDATION · MANUFACTURER · POWERED BY EMON INDUSTRY / 29A</p>
+</section>
+<!-- 29A-ANIMATED-PROFILE-END -->
+
 </body>
 </html>

@@ -1,0 +1,25 @@
+{
+  "name": "29A \u2022 SOC Cyber Guardian\u00ae Security Suite",
+  "short_name": "29A SOC Guard",
+  "description": "Anti-Malware, Bloatware, Ransomware SOC Detection, Darktrace AI & Root CA Download Hub",
+  "start_url": "/29a/",
+  "scope": "/29a/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0e17",
+  "theme_color": "#c01818",
+  "icons": [
+    {
+      "src": "assets/developer_photo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/developer_photo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

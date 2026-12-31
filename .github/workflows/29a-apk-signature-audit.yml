@@ -12,26 +12,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android Build Tools
-        run: |
-          sdkmanager "build-tools;35.0.0"
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
-
-      - name: Download immutable v4.0 release assets
+      - name: Download v4.0 release assets
+        id: download
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           mkdir -p audit
           gh release download v4.0 \
@@ -41,67 +27,97 @@ jobs:
             --pattern "29A-Cyber-Guardian-v4.0-debug.apk.sha256" \
             --pattern "app-debug.apk"
 
-      - name: Verify APK signatures, package and integrity
-        id: audit
+      - name: Verify APKs and generate diagnostic report
+        id: verify
+        if: always()
         shell: bash
         run: |
-          set -uo pipefail
+          set +e
 
+          mkdir -p audit
           REPORT="audit/29A-V4-VERIFICATION-REPORT.txt"
-          APK1="audit/29A-Cyber-Guardian-v4.0-debug.apk"
-          APK2="audit/app-debug.apk"
-          FAIL=0
+          STATUS="PASS"
+
+          fail() {
+            echo "FAIL: $*" | tee -a "$REPORT"
+            STATUS="FAIL"
+          }
 
           {
-            echo "29A CYBER GUARDIAN - V4.0 APK AUDIT"
+            echo "29A CYBER GUARDIAN - APK AUDIT"
             echo "Repository: $GITHUB_REPOSITORY"
             echo "Commit: $GITHUB_SHA"
             echo "Date: $(date -u)"
-            echo
-            echo "EXPECTED PACKAGE: bd.emonindustry.cyberguardian29a"
-            echo "DEVICE ANDROID SDK: 35"
+            echo "Expected package: bd.emonindustry.cyberguardian29a"
+            echo "Device Android SDK: 35"
             echo
           } > "$REPORT"
 
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "Android SDK: $SDK" >> "$REPORT"
+
+          # Find preinstalled Android Build Tools.
+          BT=""
+          if [ -d "$SDK/build-tools" ]; then
+            for d in "$SDK"/build-tools/*; do
+              if [ -x "$d/apksigner" ] && [ -x "$d/aapt" ]; then
+                BT="$d"
+              fi
+            done
+          fi
+
+          if [ -z "$BT" ]; then
+            fail "Android apksigner/aapt not found on runner."
+          else
+            echo "Build Tools: $BT" >> "$REPORT"
+            echo "PASS: Android Build Tools found" >> "$REPORT"
+          fi
+
+          APK1="audit/29A-Cyber-Guardian-v4.0-debug.apk"
+          APK2="audit/app-debug.apk"
+
           for APK in "$APK1" "$APK2"; do
-            echo "========================================" >> "$REPORT"
+            echo >> "$REPORT"
+            echo "====================================" >> "$REPORT"
             echo "FILE: $APK" >> "$REPORT"
-            echo "========================================" >> "$REPORT"
+            echo "====================================" >> "$REPORT"
 
             if [ ! -s "$APK" ]; then
-              echo "FAIL: APK missing or empty" >> "$REPORT"
-              FAIL=1
+              fail "APK missing or empty: $APK"
+              continue
+            fi
+
+            echo "[SHA-256]" >> "$REPORT"
+            sha256sum "$APK" >> "$REPORT"
+
+            echo >> "$REPORT"
+            echo "[ZIP INTEGRITY]" >> "$REPORT"
+            if unzip -t "$APK" >> "$REPORT" 2>&1; then
+              echo "PASS: ZIP integrity" >> "$REPORT"
+            else
+              fail "ZIP integrity check failed: $APK"
+            fi
+
+            if [ -z "$BT" ]; then
               continue
             fi
 
             echo >> "$REPORT"
-            echo "[FILE HASH]"
-            sha256sum "$APK" >> "$REPORT"
-
-            echo >> "$REPORT"
-            echo "[ZIP INTEGRITY]"
-            if unzip -t "$APK" >> "$REPORT" 2>&1; then
-              echo "PASS: ZIP integrity"
-            else
-              echo "FAIL: ZIP integrity"
-              FAIL=1
-            fi
-
-            echo >> "$REPORT"
-            echo "[APK SIGNATURE]"
-            if apksigner verify --verbose --print-certs "$APK" \
+            echo "[SIGNATURE]" >> "$REPORT"
+            if "$BT/apksigner" verify --verbose --print-certs "$APK" \
                 > /tmp/29a-signature.txt 2>&1; then
               cat /tmp/29a-signature.txt >> "$REPORT"
-              echo "PASS: APK signature verified"
+              echo "PASS: APK signature verified" >> "$REPORT"
             else
               cat /tmp/29a-signature.txt >> "$REPORT"
-              echo "FAIL: APK signature verification"
-              FAIL=1
+              fail "APK signature verification failed: $APK"
             fi
 
             echo >> "$REPORT"
-            echo "[PACKAGE AND SDK]"
-            if aapt dump badging "$APK" > /tmp/29a-badging.txt 2>&1; then
+            echo "[PACKAGE AND SDK]" >> "$REPORT"
+            if "$BT/aapt" dump badging "$APK" \
+                > /tmp/29a-badging.txt 2>&1; then
+
               grep -E "^package:|^sdkVersion:|^targetSdkVersion:" \
                 /tmp/29a-badging.txt >> "$REPORT" || true
 
@@ -115,82 +131,87 @@ jobs:
                 /tmp/29a-badging.txt | head -n 1)
 
               if [ "$PKG" = "bd.emonindustry.cyberguardian29a" ]; then
-                echo "PASS: Package identity"
+                echo "PASS: Expected package identity" >> "$REPORT"
               else
-                echo "FAIL: Unexpected package: $PKG"
-                FAIL=1
+                fail "Unexpected package ID: ${PKG:-missing}"
               fi
 
               if [[ "$MIN" =~ ^[0-9]+$ ]] && [ "$MIN" -le 35 ]; then
-                echo "PASS: Minimum SDK $MIN supports Android SDK 35"
+                echo "PASS: Minimum SDK $MIN supports Android 15" >> "$REPORT"
               else
-                echo "FAIL: Minimum SDK missing or incompatible: $MIN"
-                FAIL=1
+                fail "Invalid or incompatible minimum SDK: ${MIN:-missing}"
               fi
 
               echo "Target SDK: ${TARGET:-unknown}" >> "$REPORT"
             else
               cat /tmp/29a-badging.txt >> "$REPORT"
-              echo "FAIL: Manifest could not be inspected"
-              FAIL=1
+              fail "Cannot read APK manifest: $APK"
             fi
-
-            echo >> "$REPORT"
           done
 
-          echo "[RELEASE CHECKSUM]"
-          if [ -s "$APK1" ] && \
-             [ -s "$APK1.sha256" ] && \
-             (cd audit && sha256sum -c \
-               "29A-Cyber-Guardian-v4.0-debug.apk.sha256") \
-               >> "$REPORT" 2>&1; then
-            echo "PASS: Published release checksum"
+          # Check published release checksum.
+          echo >> "$REPORT"
+          echo "[PUBLISHED RELEASE CHECKSUM]" >> "$REPORT"
+
+          SIDE="audit/29A-Cyber-Guardian-v4.0-debug.apk.sha256"
+
+          if [ -s "$APK1" ] && [ -s "$SIDE" ]; then
+            EXPECTED=$(awk 'NR==1 {print $1}' "$SIDE")
+            ACTUAL=$(sha256sum "$APK1" | awk '{print $1}')
+
+            echo "Expected: $EXPECTED" >> "$REPORT"
+            echo "Actual:   $ACTUAL" >> "$REPORT"
+
+            if [[ "$EXPECTED" =~ ^[a-fA-F0-9]{64}$ ]] && \
+               [ "$EXPECTED" = "$ACTUAL" ]; then
+              echo "PASS: Release checksum matches" >> "$REPORT"
+            else
+              fail "Release checksum mismatch or invalid sidecar"
+            fi
           else
-            echo "FAIL: Published release checksum"
-            FAIL=1
+            fail "Release APK or checksum sidecar missing"
           fi
 
+          # Compare certificate fingerprints.
           echo >> "$REPORT"
-          echo "[SIGNING CERTIFICATE COMPARISON]" >> "$REPORT"
+          echo "[CERTIFICATE COMPARISON]" >> "$REPORT"
 
-          if [ -s "$APK1" ] && [ -s "$APK2" ]; then
-            apksigner verify --print-certs "$APK1" \
-              > /tmp/29a-cert1.txt 2>&1 || true
-            apksigner verify --print-certs "$APK2" \
-              > /tmp/29a-cert2.txt 2>&1 || true
+          if [ -n "$BT" ] && [ -s "$APK1" ] && [ -s "$APK2" ]; then
+            "$BT/apksigner" verify --print-certs "$APK1" \
+              > /tmp/29a-cert1.txt 2>&1
+            R1=$?
 
-            CERT1=$(grep -i 'certificate SHA-256 digest' \
+            "$BT/apksigner" verify --print-certs "$APK2" \
+              > /tmp/29a-cert2.txt 2>&1
+            R2=$?
+
+            C1=$(grep -i 'certificate SHA-256 digest' \
               /tmp/29a-cert1.txt | head -n 1 | sed 's/.*: //')
-            CERT2=$(grep -i 'certificate SHA-256 digest' \
+            C2=$(grep -i 'certificate SHA-256 digest' \
               /tmp/29a-cert2.txt | head -n 1 | sed 's/.*: //')
 
-            echo "Release APK certificate: ${CERT1:-unavailable}" >> "$REPORT"
-            echo "app-debug.apk certificate: ${CERT2:-unavailable}" >> "$REPORT"
+            echo "Release certificate: ${C1:-unavailable}" >> "$REPORT"
+            echo "Second APK certificate: ${C2:-unavailable}" >> "$REPORT"
 
-            if [ -n "$CERT1" ] && [ "$CERT1" = "$CERT2" ]; then
-              echo "PASS: Both APKs use the same signing certificate" >> "$REPORT"
-            elif [ -n "$CERT1" ] && [ -n "$CERT2" ]; then
-              echo "WARNING: APKs use different signing certificates" >> "$REPORT"
+            if [ "$R1" -eq 0 ] && [ "$R2" -eq 0 ] && \
+               [ -n "$C1" ] && [ "$C1" = "$C2" ]; then
+              echo "PASS: Same signing certificate" >> "$REPORT"
+            elif [ "$R1" -eq 0 ] && [ "$R2" -eq 0 ]; then
+              echo "WARNING: Different signing certificates" >> "$REPORT"
             else
               echo "WARNING: Certificate comparison unavailable" >> "$REPORT"
             fi
+          else
+            echo "WARNING: Certificate comparison skipped" >> "$REPORT"
           fi
 
           echo >> "$REPORT"
-
-          if [ "$FAIL" -eq 0 ]; then
-            echo "FINAL RESULT: ALL REQUIRED CHECKS PASSED" >> "$REPORT"
-            echo "PASS: Required verification checks completed."
-            echo "PASS" > audit/verification.exit
-          else
-            echo "FINAL RESULT: VERIFICATION FAILED" >> "$REPORT"
-            echo "FAIL: One or more required checks failed."
-            echo "FAIL" > audit/verification.exit
-          fi
+          echo "FINAL RESULT: $STATUS" >> "$REPORT"
+          echo "$STATUS" > audit/verification.exit
 
           cat "$REPORT"
 
-      - name: Upload verification report and APKs
+      - name: Upload diagnostic report and APKs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -199,12 +220,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Set final workflow result
+      - name: Enforce final verification result
         if: always()
+        shell: bash
         run: |
-          if [ ! -f audit/verification.exit ] || \
-             [ "$(cat audit/verification.exit)" != "PASS" ]; then
-            echo "APK verification failed. Download the audit report."
+          if [ ! -f audit/verification.exit ]; then
+            echo "FAIL: Verification report was not generated."
             exit 1
           fi
-          echo "All required APK verification checks passed."
+
+          if [ "$(cat audit/verification.exit)" != "PASS" ]; then
+            echo "FAIL: One or more APK checks failed."
+            exit 1
+          fi
+
+          echo "PASS: All required APK checks passed."

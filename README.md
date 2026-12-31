@@ -1,38 +1,49 @@
-# 29A — Cyber Guardian® Anti-Spyware & Cryptographic Trust Shield
+# 29A Cyber Guardian 3.0 — Android Studio source
 
-<p align="center">
-  <img src="docs/assets/29a-logo.png" alt="29A App Logo" width="160" />
-</p>
+A defensive Android security workspace reconstructed as a clean source project from the supplied APK's observable identity and embedded assets.
 
-**Powered by EMON INDUSTRY PVT LTD _29A | Cyber Guardian © 2026**
+## APK-derived observations
+- Package: `bd.emonindustry.cyberguardian29a`
+- Main activity class: `bd.emonindustry.cyberguardian29a.MainActivity`
+- Kotlin / Android Gradle Plugin 8.5.2 indicators
+- Embedded asset: `assets/cyber_guardian_root_ca.der`
+- Existing DEX strings indicate bundled-CA checks, proxy inspection, and an anti-spyware scan workflow.
 
-## Developer & Technical Support Profile
-* **Lead Engineer:** Nazmul Hossain
-* **Roles:** Computer Science Student • Python Developer • Linux & Cybersecurity Enthusiast
-* **Division:** System Architecture & Security Operations — **EMON INDUSTRY PVT LTD _29A**
-* **Support Desk:** `secure@emonindustry.bd` (Support Desk v2.1)
+## Implemented in this starter
+- Dark SOC-style dashboard
+- Local X.509 certificate metadata and DER SHA-256 inspection
+- Passive Android connectivity and Java proxy-property inspection
+- Basic device/build information and limited root-path indicators
+- Explicit scope and evidence caveats
 
----
+## Build
+1. Open this folder in Android Studio.
+2. Use JDK 17 and Android SDK Platform 35.
+3. Allow Gradle to sync dependencies.
+4. Build > Build Bundle(s) / APK(s) > Build APK(s).
 
-## Components Included
-1. **Android APK App (`android-app/`):** Native Kotlin anti-spyware scanner, Android trust-store auditor (`AndroidCAStore`), proxy detector, developer profile screen, and one-tap Cyber Guardian Root CA installer.
-2. **GitHub Pages Web Portal (`docs/index.html`):** Live website with developer profile, APK & certificate downloads, and in-browser Web Crypto SHA-256 certificate verification.
-3. **Linux & Termux Security Suite (`app/29a_guard.py` & `scripts/`):** Automated SHA-256 verification (`verify.sh`, `i.sh`, `ca_builder.sh`), trust store installation (`install_ca.sh`), and rogue CA / C2 socket auditing.
-4. **Automated GitHub Actions APK & CI Pipeline (`.github/workflows/build-and-deploy.yml`):** Automatically builds the `.apk` on every push and attaches it to GitHub Releases and the website.
+## Security boundaries / not yet implemented
+This is not a drop-in upgrade of the original APK and has not been built or device-tested here. It does not claim live malware detection, packet capture, firewall enforcement, root detection certainty, system trust-store enumeration, or network topology discovery. Those require separate Android APIs, permissions, platform support, and validation.
 
-## Root CA Cryptographic Profile
-| Parameter | Value |
-| :--- | :--- |
-| **Subject / Issuer DN** | `C=BD, O=EMON INDUSTRY PVT LTD _29A, OU=Cyber Guardian, CN=Cyber Guardian Private Root CA` |
-| **Serial Number** | `2E:EF:70:46:EC:AB:EB:9C:49:35:05:A6:B5:00:2C:AD:81:8A:15:DD` |
-| **Validity Period** | `05 Nov 2026 – 02 Nov 2036` (3650 days) |
-| **Key & Signature** | `RSA 3072-bit` with `SHA-256` (`CA:TRUE`, `keyCertSign`, `cRLSign`) |
-| **SHA-256 Fingerprint** | `AA:DF:60:FC:CE:71:CA:A9:72:ED:2A:F8:6C:92:91:AE:66:03:9D:C5:53:B8:05:AF:DC:67:CD:0B:CA:20:6F:7B` |
+## Next engineering phases
+1. Add permission/app inventory using Android package visibility rules and user consent.
+2. Add signed, timestamped evidence export (JSON/CSV/PDF) and integrity verification.
+3. Add certificate-chain and TLS endpoint diagnostics for explicitly supplied hosts.
+4. Add passive local network inventory and opt-in authorised active discovery.
+5. Add IOC enrichment through user-configured threat-intelligence providers.
+6. Add incident timeline, severity model, and false-positive handling.
+7. Add tests, dependency review, release signing, and reproducible build workflow.
 
-## Quick Start
-```bash
-chmod +x scripts/*.sh app/29a_guard.py
-./scripts/verify.sh
-./scripts/install_ca.sh
-python3 app/29a_guard.py
-```
+All active tests must be limited to systems and networks owned by the operator or covered by written authorisation.
+
+## Professional frameworks and lab learning workspace (v3.1)
+The Academy navigation now includes educational tracks for:
+- Offensive Security methodology and authorised lab tracking
+- Darktrace-inspired behavioural detection concepts (not a Darktrace product integration)
+- CISSP eight-domain knowledge map
+- CISA audit and assurance knowledge map
+- CompTIA Security+, Network+ and Linux+ study tracks
+- Red Hat Enterprise Linux administration lab topics
+- Linux Foundation learning topics
+
+These are learning/reference modules. They do not imply endorsement, certification, official course content, or integration with OffSec, Darktrace, ISC2, ISACA, CompTIA, Red Hat, or the Linux Foundation. Use trademarks only to identify relevant learning topics.

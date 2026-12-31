@@ -106,18 +106,4 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Attach APK & Certificates to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v2.1
-          name: 29A / Cyber Guardian® v2.1
-          generate_release_notes: true
-          overwrite_files: true
-          files: |
-            docs/downloads/29a-cyber-guardian-v2.1.apk
-            docs/downloads/29a-cyber-guardian-v2.1.apk.sha256
-            certs/cyber_guardian_root_ca.crt
-            certs/cyber_guardian_root_ca.der
-            certs/cyber_guardian_android_ca.crt
-            certs/SHA256SUMS
-            
+      # Immutable releases are never overwritten by branch builds.
